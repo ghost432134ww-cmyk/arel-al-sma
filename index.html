@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Arel & Core Ultimate | Psikoloji Portalı</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffe4ec 0%, #ffd9e8 40%, #f3d1e3 100%);
+            min-height: 100vh;
+            color: #3b1e2c;
+            padding: 14px;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        /* Sol Menü */
+        .sidebar {
+            flex: 1.2;
+            min-width: 250px;
+            background: rgba(255, 245, 250, 0.94);
+            backdrop-filter: blur(14px);
+            border-radius: 38px;
+            padding: 24px 18px;
+            border: 1px solid rgba(255, 80, 140, 0.5);
+            height: fit-content;
+            box-shadow: 0 12px 28px rgba(255, 105, 180, 0.15);
+        }
+
+        .logo-area h2 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #e84393, #fd79a8, #c44569);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo-area p {
+            font-size: 0.7rem;
+            margin: 8px 0 24px;
+            border-left: 3px solid #ff6b9d;
+            padding-left: 12px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            border: none;
+            margin: 8px 0;
+            padding: 13px 16px;
+            border-radius: 36px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #5a2a3e;
+        }
+        .nav-btn.active {
+            background: #ff85b3;
+            color: white;
+            box-shadow: 0 4px 12px #ff85b380;
+        }
+        .nav-btn:active { transform: scale(0.97); }
+
+        /* Ana içerik */
+        .main-content {
+            flex: 3;
+            min-width: 260px;
+        }
+        .glass-panel {
+            background: rgba(255, 250, 252, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 36px;
+            padding: 22px 20px;
+            border: 1px solid rgba(255, 120, 160, 0.4);
+            animation: fade 0.3s;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Kitap kartları */
+        .grid-card {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+            margin: 20px 0;
+        }
+        .pdf-card {
+            background: linear-gradient(135deg, #fff0f6, #ffe2ed);
+            border-radius: 24px;
+            padding: 18px;
+            cursor: pointer;
+            border-left: 5px solid #ff6b9d;
+            transition: 0.2s;
+        }
+        .pdf-card:active { transform: scale(0.98); }
+
+        /* test butonları */
+        .option-btn {
+            width: 100%;
+            background: white;
+            margin: 9px 0;
+            padding: 12px 16px;
+            border-radius: 48px;
+            border: 1px solid #ffb0c3;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .option-btn:active { background: #ffe0ec; }
+
+        button {
+            background: linear-gradient(135deg, #ff85b3, #fd5f8e);
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:active { transform: scale(0.96); }
+
+        /* AI WIDGET + ses butonu */
+        .hnfak-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+        .voice-toggle {
+            background: #ff7eae;
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .hnfak-toggle {
+            width: 68px;
+            height: 68px;
+            background: linear-gradient(135deg, #ff7eae, #ff4f82);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(255,80,120,0.5);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 #ff7eae80; }
+            70% { box-shadow: 0 0 0 14px #ff7eae00; }
+            100% { box-shadow: 0 0 0 0 #ff7eae00; }
+        }
+        .hnfak-chatbox {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 92vw;
+            max-width: 420px;
+            height: 560px;
+            background: #fffafd;
+            border-radius: 36px;
+            border: 1px solid #ff9ebb;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: 0.2s;
+            z-index: 1001;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        .hnfak-chatbox.minimized {
+            height: 0;
+            opacity: 0;
+            visibility: hidden;
+        }
+        .chat-header {
+            background: #ff85b3;
+            padding: 14px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+        }
+        .chat-msgs {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .msg {
+            max-width: 82%;
+            padding: 10px 14px;
+            border-radius: 24px;
+            font-size: 0.82rem;
+            word-wrap: break-word;
+        }
+        .user-msg {
+            background: #ff85b3;
+            color: white;
+            align-self: flex-end;
+        }
+        .ai-msg {
+            background: #ffe4ef;
+            color: #3b1e2c;
+            align-self: flex-start;
+        }
+        .quick-row {
+            padding: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-top: 1px solid #ffcfdf;
+        }
+        .quick-btn {
+            background: #ffd9e8;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+        .chat-input-area {
+            padding: 10px;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #ffcfdf;
+        }
+        .chat-input-area input {
+            flex: 1;
+            border: 1px solid #ffb0c3;
+            border-radius: 50px;
+            padding: 10px 14px;
+            background: white;
+        }
+        @media (max-width: 700px) {
+            .sidebar { min-width: 100%; }
+            .glass-panel { padding: 18px; }
+        }
+        .stat-card, .badge {
+            background: #ffeef5;
+            padding: 8px 14px;
+            border-radius: 48px;
+            display: inline-block;
+            margin: 4px;
+        }
+        .pomo-timer {
+            font-size: 2.9rem;
+            text-align: center;
+            font-weight: bold;
+            margin: 16px;
+        }
+        .file-zone {
+            background: #ffecf2;
+            border: 1px dashed #ff80a8;
+            border-radius: 28px;
+            padding: 16px;
+            text-align: center;
+            margin: 16px 0;
+        }
+        hr { margin: 18px 0; border-color: #ffbfd0; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="sidebar">
+        <div class="logo-area">
+            <h2>💖 Arel & Core</h2>
+            <p>Ultimate · Psikoloji Asistanı</p>
+        </div>
+        <button class="nav-btn active" data-tab="library">📚 Kütüphane</button>
+        <button class="nav-btn" data-tab="uploads">🖼️ Dosyalarım</button>
+        <button class="nav-btn" data-tab="quiz">🧪 Testler</button>
+        <button class="nav-btn" data-tab="flashcards">🃏 Flashcard</button>
+        <button class="nav-btn" data-tab="pomodoro">🍅 Pomodoro</button>
+        <button class="nav-btn" data-tab="stats">📊 İstatistik</button>
+        <button class="nav-btn" data-tab="notes">📝 Notlar</button>
+        <button class="nav-btn" data-tab="goals">🎯 Hedefler</button>
+        <button class="nav-btn" data-tab="admin">⚙️ Admin</button>
+        <hr>
+        <div style="font-size:0.7rem; text-align:center;">✨ HNFAK AI sınırsız</div>
+    </div>
+    <div class="main-content" id="mainContent"></div>
+</div>
+
+<!-- AI Widget + Ses Butonu -->
+<div class="hnfak-widget">
+    <div class="voice-toggle" id="voiceToggleBtn">🔊 Ses: AÇIK</div>
+    <div class="hnfak-toggle" id="hnfakToggle">🤖💖</div>
+    <div class="hnfak-chatbox minimized" id="hnfakChatbox">
+        <div class="chat-header">
+            <strong>💗 HNFAK AI · Sınırsız Güç</strong>
+            <button id="closeChatBtn" style="background:none; border:none; color:white; font-size:20px;">✕</button>
+        </div>
+        <div class="chat-msgs" id="chatMessages">
+            <div class="msg ai-msg">🎀 Merhaba tatlım! Ben HNFAK AI. Sesliyim, resim çizebilirim, ders anlatırım, akla gelen her şey! 🧠✨ Ne dersin?</div>
+        </div>
+        <div class="quick-row">
+            <div class="quick-btn" data-cmd="resim oluştur: pembe romantik psikoloji illüstrasyonu">🎨 Resim oluştur</div>
+            <div class="quick-btn" data-cmd="pdf oluştur: psikoloji motivasyon notları">📄 PDF oluştur</div>
+            <div class="quick-btn" data-cmd="konu anlat: bağlanma teorisi">📖 Ders anlat</div>
+            <div class="quick-btn" data-cmd="beyin fırtınası: Araştırma konusu">🧠 Beyin fırtınası</div>
+            <div class="quick-btn" data-cmd="motivasyon sözü söyle">🌟 Motivasyon</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Mesaj yaz, resim çiz, PDF oluştur..." autocomplete="off">
+            <button id="sendChatBtn">➤</button>
+        </div>
+    </div>
+</div>
+
+<!-- PDF Modal -->
+<div id="pdfModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1200; display:none; align-items:center; justify-content:center;">
+    <div style="background:white; width:92vw; height:85vh; border-radius:38px; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="padding:12px; background:#ff85b3; display:flex; justify-content:space-between;">
+            <span style="color:white;">📄 İçerik</span>
+            <button id="closePdfBtn">Kapat</button>
+        </div>
+        <iframe id="pdfFrame" style="flex:1; border:none;"></iframe>
+    </div>
+</div>
+
+<script>
+    // ---------------------------- DATA (LocalStorage) ---------------------------------
+    let pdfLibrary = JSON.parse(localStorage.getItem("ac_pdf")) || [];
+    let userUploads = JSON.parse(localStorage.getItem("ac_uploads")) || [];
+    let quizQuestions = JSON.parse(localStorage.getItem("ac_quiz")) || [
+        { text: "Bilişsel çelişki teorisi kime ait?", options: ["Festinger","Piaget","Skinner","Bandura"], correct:0 },
+        { text: "Bağlanma teorisini kim geliştirdi?", options: ["Bowlby","Freud","Erikson","Ainsworth"], correct:0 },
+        { text: "Duygusal zeka kavramını popülerleştiren?", options: ["Goleman","Gardner","Sternberg","Cattell"], correct:0 }
+    ];
+    let flashcards = JSON.parse(localStorage.getItem("ac_flashcards")) || [];
+    let notes = JSON.parse(localStorage.getItem("ac_notes")) || [];
+    let goals = JSON.parse(localStorage.getItem("ac_goals")) || [];
+    let quizScores = JSON.parse(localStorage.getItem("ac_scores")) || [];
+    let workMinutes = parseInt(localStorage.getItem("ac_work")) || 0;
+    let totalAnswered = parseInt(localStorage.getItem("ac_answered")) || 0;
+    let currentAnswers = new Array(quizQuestions.length).fill(null);
+    let openaiApiKey = localStorage.getItem("ac_openai") || "";
+    let voiceEnabled = localStorage.getItem("ac_voice") !== "false"; // varsayılan açık
+
+    // yardım
+    function saveAll() {
+        localStorage.setItem("ac_pdf", JSON.stringify(pdfLibrary));
+        localStorage.setItem("ac_uploads", JSON.stringify(userUploads));
+        localStorage.setItem("ac_quiz", JSON.stringify(quizQuestions));
+        localStorage.setItem("ac_flashcards", JSON.stringify(flashcards));
+        localStorage.setItem("ac_notes", JSON.stringify(notes));
+        localStorage.setItem("ac_goals", JSON.stringify(goals));
+        localStorage.setItem("ac_scores", JSON.stringify(quizScores));
+        localStorage.setItem("ac_work", workMinutes);
+        localStorage.setItem("ac_answered", totalAnswered);
+        localStorage.setItem("ac_voice", voiceEnabled);
+    }
+    function openPdf(url) {
+        let viewerUrl = url;
+        if(url && !url.startsWith('blob:') && !url.startsWith('data:'))
+            viewerUrl = `https://docs.google.com/viewer?embedded=true&url=${encodeURIComponent(url)}`;
+        document.getElementById("pdfFrame").src = viewerUrl;
+        document.getElementById("pdfModal").style.display = "flex";
+    }
+    function playBeep() { if(voiceEnabled) { let audio = new Audio("data:audio/wav;base64,U3RlYWx0aCBzb3VuZA=="); audio.play().catch(e=>console.log); } }
+    
+    // ---------- SESLİ ASİSTAN KONUŞMA (tatlı kadın sesi) ----------
+    function speakText(text) {
+        if(!voiceEnabled) return;
+        if(window.speechSynthesis) {
+            let utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'tr-TR';
+            utterance.rate = 0.95;
+            utterance.pitch = 1.3;
+            utterance.volume = 1;
+            utterance.text = text.substring(0, 180);
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    // ------------------------ HNFAK AI SINIRSIZ GÜÇ ---------------------------------
+    async function callAI(prompt) {
+        if(!openaiApiKey) return "💗 Admin panelinden OpenAI API Key girmelisin canım! (openai.com/api)";
+        try {
+            let res = await fetch("https://api.openai.com/v1/chat/completions", {
+                method: "POST",
+                headers: {"Content-Type":"application/json","Authorization":`Bearer ${openaiApiKey}`},
+                body: JSON.stringify({
+                    model: "gpt-3.5-turbo",
+                    messages: [{ role: "system", content: "Sen HNFAK AI, tatlı sesli, psikoloji asistanı, resim oluşturabilir, ders anlatır, fikir üretir, limit yok." }, { role: "user", content: prompt }],
+                    temperature: 0.8
+                })
+            });
+            let data = await res.json();
+            if(data.error) return `❌ Hata: ${data.error.message}`;
+            return data.choices[0].message.content;
+        } catch(e) { return `🔌 Bağlantı hatası: ${e.message}`; }
+    }
+    // resim oluşturma (DALL-E proxy yoksa demo)
+    async function generateImage(promptDesc) {
+        if(!openaiApiKey) return null;
+        try {
+            let res = await fetch("https://api.openai.com/v1/images/generations", {
+                method: "POST",
+                headers: {"Content-Type":"application/json","Authorization":`Bearer ${openaiApiKey}`},
+                body: JSON.stringify({ prompt: promptDesc, n:1, size:"512x512" })
+            });
+            let data = await res.json();
+            if(data.data && data.data[0]) return data.data[0].url;
+            return null;
+        } catch(e) { return null; }
+    }
+
+    async function processAI(userMsg, updateUI) {
+        let lower = userMsg.toLowerCase();
+        // RESİM OLUŞTUR
+        if(lower.includes("resim oluştur") || (lower.includes("çiz") && lower.includes("resim"))) {
+            let desc = userMsg.replace(/resim oluştur|çiz|bana resim/i,'').trim() || "pembe psikoloji konsept";
+            addAIMsg("🎨 Şahane bir resim hazırlıyorum canım... biraz sürebilir 💖", false);
+            let imageUrl = await generateImage(desc);
+            if(imageUrl) {
+                return `✨ İşte harika resmin! ${imageUrl} (linke tıkla görmek için). 💗 Fikri çok beğendim!`;
+            } else {
+                return "🖼️ Şu an resim üretemiyorum ama muhteşem fikir! Sözlü olarak tarif edeyim: pembe tonlarında kalpler, kitaplar ve ışıltılı bir atmosfer. Hayal gücün canlansın! 💗";
+            }
+        }
+        // PDF OLUŞTUR
+        else if(lower.includes("pdf oluştur")) {
+            let topic = userMsg.replace(/pdf oluştur/i,'').trim() || "ilham verici psikoloji notları";
+            addAIMsg("📄 PDF oluşturuluyor, bekle tatlım 💓", false);
+            let contentAI = await callAI(`"${topic}" hakkında güzel, akademik ve motive edici bir PDF içeriği yaz. Başlık, 2-3 paragraf.`);
+            let htmlString = `<html><head><meta charset="UTF-8"><title>${topic}</title><style>body{font-family:Arial;padding:32px;background:#fff5f9;}</style></head><body><h1>📖 ${topic}</h1><p>${contentAI.replace(/\n/g,'<br>')}</p><hr><p>Arel & Core • HNFAK AI PDF • ${new Date().toLocaleString()}</p></body></html>`;
+            let blob = new Blob([htmlString], {type:"application/pdf"});
+            let url = URL.createObjectURL(blob);
+            pdfLibrary.push({ course: "AI PDF", title: topic, pdfUrl: url });
+            saveAll(); if(updateUI) updateUI();
+            return `✅ "${topic}" başlıklı PDF oluşturuldu ve kütüphanene eklendi canım! Artık açıp okuyabilirsin. 💗`;
+        }
+        // KONU ANLAT
+        else if(lower.includes("konu anlat")) {
+            let konu = userMsg.replace(/konu anlat/i,'').trim();
+            if(!konu) konu = "bilişsel psikoloji";
+            return await callAI(`"${konu}" konusunu psikoloji öğrencisine detaylı, örnekli ve tatlı bir dille anlat.`);
+        }
+        // BEYİN FIRTINASI
+        else if(lower.includes("beyin fırtınası")) {
+            let konu = userMsg.replace(/beyin fırtınası/i,'').trim() || "psikoloji proje fikri";
+            return await callAI(`"${konu}" için yaratıcı, ilginç ve çalışılabilir 5 fikir üret.`);
+        }
+        // SORU EKLE
+        else if(lower.includes("soru ekle")) {
+            let rest = userMsg.replace(/soru ekle/i,'').trim();
+            let parts = rest.split('|');
+            if(parts.length>=6) {
+                let newQ = { text: parts[0], options: [parts[1],parts[2],parts[3],parts[4]], correct: parseInt(parts[5]) };
+                quizQuestions.push(newQ);
+                currentAnswers = new Array(quizQuestions.length).fill(null);
+                saveAll(); if(updateUI) updateUI();
+                return `🧠 Yeni soru eklendi: ${newQ.text} 💗 Testler sekmesinde çözebilirsin.`;
+            } else return "🧩 Format: soru ekle: Soru|Şık1|Şık2|Şık3|Şık4|doğru_index (0-3)";
+        }
+        // FLASHCARD EKLE
+        else if(lower.includes("flashcard ekle")) {
+            let part = userMsg.replace(/flashcard ekle/i,'').trim().split('|');
+            if(part.length>=2) {
+                flashcards.push({ front: part[0], back: part[1] });
+                saveAll(); if(updateUI) updateUI();
+                return `🃏 Flashcard kaydedildi: ${part[0]} → ${part[1]} 💖`;
+            } else return "🃏 flashcard ekle: Soru|Cevap şeklinde yaz.";
+        }
+        // MOTİVASYON
+        else if(lower.includes("motivasyon") || lower.includes("ilham")) {
+            let cümle = await callAI("Kısa, tatlı ve cesaretlendirici bir motivasyon cümlesi söyle, pembe hissettirsin.");
+            speakText(cümle);
+            return cümle;
+        }
+        // HEDEF EKLE
+        else if(lower.includes("hedef ekle")) {
+            let h = userMsg.replace(/hedef ekle/i,'').trim();
+            if(h) {
+                goals.push({ text: h, date: new Date().toLocaleDateString(), completed: false });
+                saveAll(); if(updateUI) updateUI();
+                return `🎯 Hedef eklendi: "${h}". İnanıyorum sana! 💪`;
+            }
+        }
+        // NOT EKLE
+        else if(lower.includes("not ekle")) {
+            let n = userMsg.replace(/not ekle/i,'').trim();
+            if(n) { notes.push({ text: n, date: new Date().toLocaleString() }); saveAll(); if(updateUI) updateUI(); return `📝 Not kaydedildi!`; }
+        }
+        // SOHBET
+        else {
+            let cevap = await callAI(userMsg);
+            speakText(cevap);
+            return cevap;
+        }
+    }
+
+    // ---------- CHAT WİDGET ----------
+    let chatbox = document.getElementById("hnfakChatbox");
+    let toggle = document.getElementById("hnfakToggle");
+    let closeChat = document.getElementById("closeChatBtn");
+    let chatMsgsDiv = document.getElementById("chatMessages");
+    let chatInput = document.getElementById("chatInput");
+    let sendChat = document.getElementById("sendChatBtn");
+    function addMsg(text, isUser) {
+        let div = document.createElement("div");
+        div.className = `msg ${isUser ? 'user-msg' : 'ai-msg'}`;
+        div.innerText = text;
+        chatMsgsDiv.appendChild(div);
+        chatMsgsDiv.scrollTop = chatMsgsDiv.scrollHeight;
+    }
+    function addAIMsg(txt, isThinking=false) { addMsg(txt, false); if(!isThinking) speakText(txt); }
+    async function sendMessage() {
+        let txt = chatInput.value.trim();
+        if(!txt) return;
+        addMsg(txt, true);
+        chatInput.value = "";
+        addMsg("💭 HNFAK AI düşünüyor...", false);
+        let last = chatMsgsDiv.lastChild;
+        let response = await processAI(txt, () => { 
+            if(currentTab === "library") renderLibrary(); 
+            else if(currentTab === "quiz") renderQuiz(); 
+            else if(currentTab === "flashcards") renderFlashcards();
+            else if(currentTab === "notes") renderNotes();
+            else if(currentTab === "goals") renderGoals();
+        });
+        last.remove();
+        addAIMsg(response);
+    }
+    toggle.onclick = () => chatbox.classList.toggle("minimized");
+    closeChat.onclick = () => chatbox.classList.add("minimized");
+    sendChat.onclick = sendMessage;
+    chatInput.addEventListener("keypress", (e) => { if(e.key === "Enter") sendMessage(); });
+    document.querySelectorAll(".quick-btn").forEach(btn => {
+        btn.onclick = () => { chatInput.value = btn.dataset.cmd; sendMessage(); chatbox.classList.remove("minimized"); };
+    });
+    // ses toggle
+    let voiceBtn = document.getElementById("voiceToggleBtn");
+    function updateVoiceUI() { voiceBtn.innerText = voiceEnabled ? "🔊 Ses: AÇIK" : "🔇 Ses: KAPALI"; }
+    voiceBtn.onclick = () => { voiceEnabled = !voiceEnabled; saveAll(); updateVoiceUI(); if(voiceEnabled) speakText("Ses açıldı canım, ben buradayım 💗"); };
+    updateVoiceUI();
+
+    // ----------------------------- RENDER MODÜLLERİ (20+ ÖZELLİK) ---------------------------------
+    let currentTab = "library";
+    const main = document.getElementById("mainContent");
+    function renderLibrary() {
+        main.innerHTML = `<div class="glass-panel"><h2>📚 Kütüphane 📖</h2><div class="grid-card" id="pdfGrid"></div><div class="file-zone">📤 Yeni PDF ekle: <input type="file" id="uploadPdf" accept=".pdf"></div><div class="badge">✨ HNFAK AI'ya "kitap ekle: ..." veya "pdf oluştur" diyerek ekleme yapabilirsin.</div></div>`;
+        let grid = document.getElementById("pdfGrid");
+        grid.innerHTML = "";
+        pdfLibrary.forEach(p => {
+            let card = document.createElement("div");
+            card.className = "pdf-card";
+            card.innerHTML = `<div>📄 ${p.title}</div><div style="font-size:0.75rem;">${p.course || "Koleksiyon"}</div>`;
+            card.onclick = () => openPdf(p.pdfUrl);
+            grid.appendChild(card);
+        });
+        document.getElementById("uploadPdf")?.addEventListener("change", e => {
+            let file = e.target.files[0];
+            if(file && file.type === "application/pdf") {
+                let reader = new FileReader();
+                reader.onload = ev => { pdfLibrary.push({ title: file.name, course: "Yüklenen", pdfUrl: ev.target.result }); saveAll(); renderLibrary(); alert("PDF eklendi!"); };
+                reader.readAsDataURL(file);
+            } else alert("Sadece PDF yüklenebilir.");
+        });
+    }
+    function renderUploads() {
+        main.innerHTML = `<div class="glass-panel"><h2>📸 Dosyalarım</h2><div class="file-zone">📂 Resim/PDF yükle: <input type="file" id="uploadAny" accept="image/*,application/pdf"></div><div class="grid-card" id="uploadsGrid"></div></div>`;
+        let grid = document.getElementById("uploadsGrid"); grid.innerHTML = "";
+        userUploads.slice().reverse().forEach(u => {
+            let card = document.createElement("div");
+            card.className = "pdf-card";
+            if(u.isImage) card.innerHTML = `<img src="${u.data}" style="width:100%; border-radius: 20px;"><div>${u.name}</div>`;
+            else if(u.isPdf) card.innerHTML = `<div>📄 ${u.name}</div><button onclick="openPdf('${u.data}')">Aç</button>`;
+            else card.innerHTML = `<div>📎 ${u.name}</div>`;
+            grid.appendChild(card);
+        });
+        document.getElementById("uploadAny")?.addEventListener("change", e => {
+            let f = e.target.files[0];
+            if(f) {
+                let rd = new FileReader();
+                rd.onload = ev => { userUploads.push({ name: f.name, type: f.type, data: ev.target.result, isImage: f.type.startsWith('image/'), isPdf: f.type === 'application/pdf', date: new Date().toLocaleString() }); saveAll(); renderUploads(); alert("Yüklendi 💗"); };
+                rd.readAsDataURL(f);
+            }
+        });
+    }
+    function renderQuiz() {
+        let html = `<div class="glass-panel"><h2>🧪 Test Çöz</h2>`;
+        quizQuestions.forEach((q, idx) => {
+            html += `<div style="background:#fff0f5; margin-bottom:18px; border-radius:28px; padding:16px;">
+                        <strong>${idx+1}. ${q.text}</strong>
+                        <div id="qz-${idx}">${q.options.map((o,i) => `<button class="option-btn" data-q="${idx}" data-opt="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+                        <div id="fb-${idx}" style="font-size:0.75rem; margin-top:6px;"></div>
+                    </div>`;
+        });
+        html += `<button id="submitQuiz">✅ Testi Bitir</button> <button id="resetQuiz">🔄 Sıfırla</button><div id="quizResult"></div></div>`;
+        main.innerHTML = html;
+        document.querySelectorAll(".option-btn").forEach(btn => {
+            btn.onclick = () => {
+                let qIdx = parseInt(btn.dataset.q);
+                let opt = parseInt(btn.dataset.opt);
+                currentAnswers[qIdx] = opt;
+                totalAnswered++; saveAll();
+                let isCor = (opt === quizQuestions[qIdx].correct);
+                document.getElementById(`fb-${qIdx}`).innerHTML = isCor ? "✅ Doğru! Süper 💗" : `❌ Doğrusu: ${quizQuestions[qIdx].options[quizQuestions[qIdx].correct]}`;
+                if(isCor) playBeep();
+            };
+        });
+        document.getElementById("submitQuiz").onclick = () => {
+            let correct = currentAnswers.filter((a,i)=> a === quizQuestions[i].correct).length;
+            let puan = Math.round((correct/quizQuestions.length)*100);
+            quizScores.push({ date: new Date().toLocaleDateString(), score: puan });
+            saveAll();
+            document.getElementById("quizResult").innerHTML = `<div class="stat-card">🎉 ${correct}/${quizQuestions.length} doğru, puan: ${puan} 💗</div>`;
+            renderStats();
+        };
+        document.getElementById("resetQuiz").onclick = () => { currentAnswers.fill(null); renderQuiz(); };
+    }
+    function renderFlashcards() {
+        let cards = "";
+        flashcards.forEach(c => { cards += `<div class="flashcard" style="background:white; border-radius:28px; padding:16px; margin-bottom:12px; cursor:pointer;"><b>❓ ${c.front}</b><div style="display:none; margin-top:8px;">💡 ${c.back}</div></div>`; });
+        main.innerHTML = `<div class="glass-panel"><h2>🃏 Flashcards</h2><div id="flashcardsArea">${cards || "Henüz kart yok. HNFAK AI'ya 'flashcard ekle: Soru|Cevap' yaz 💗"}</div><div class="badge">✨ Yeni kart eklemek için AI'a yaz</div></div>`;
+        document.querySelectorAll(".flashcard").forEach(f => f.onclick = () => { let d = f.querySelector("div:last-child"); d.style.display = d.style.display === "none" ? "block" : "none"; });
+    }
+    function renderPomodoro() {
+        let state = { left: 25*60, isWork: true, interval: null };
+        let timerDiv;
+        const updateTimer = () => { if(timerDiv) timerDiv.innerText = `${Math.floor(state.left/60)}:${(state.left%60).toString().padStart(2,'0')}`; };
+        const start = () => { if(state.interval) clearInterval(state.interval);
+            state.interval = setInterval(() => {
+                if(state.left <= 0) {
+                    clearInterval(state.interval);
+                    if(state.isWork) { workMinutes += 25; saveAll(); alert("🎉 Odak bitti! +25dk çalışma"); state.isWork = false; state.left = 5*60; }
+                    else { state.isWork = true; state.left = 25*60; alert("💚 Mola bitti, tekrar odaklan!"); }
+                    renderPomodoro();
+                } else { state.left--; updateTimer(); }
+            },1000);
+        };
+        main.innerHTML = `<div class="glass-panel"><h2>🍅 Pomodoro</h2><div class="pomo-timer" id="pomoDisplay">25:00</div><div style="display:flex; gap:12px;"><button id="startPomo">Başlat</button><button id="pausePomo">Durdur</button></div><div>📚 Toplam çalışma: ${workMinutes} dakika</div></div>`;
+        timerDiv = document.getElementById("pomoDisplay");
+        updateTimer();
+        document.getElementById("startPomo").onclick = start;
+        document.getElementById("pausePomo").onclick = () => { if(state.interval) clearInterval(state.interval); state.interval=null; };
+    }
+    function renderStats() {
+        let avg = quizScores.length ? (quizScores.reduce((a,b)=>a+b.score,0)/quizScores.length).toFixed(1) : "Henüz yok";
+        main.innerHTML = `<div class="glass-panel"><h2>📊 İstatistiklerim</h2><div class="stat-card">📈 Ortalama test puanı: ${avg}</div><div class="stat-card">⏱️ Çalışma dakikası: ${workMinutes}</div><div class="stat-card">📝 Cevaplanan soru: ${totalAnswered}</div><h3>📜 Geçmiş test sonuçları</h3><ul>${quizScores.map(s=>`<li>${s.date}: ${s.score} puan</li>`).join('') || "<li>Henüz test çözülmedi</li>"}</ul></div>`;
+    }
+    function renderNotes() {
+        let list = "";
+        notes.slice().reverse().forEach(n => { list += `<div style="border-left:4px solid #ff6b9d; background:#ffeef4; margin:8px 0; padding:12px; border-radius:20px;"><small>${n.date}</small><div>${n.text}</div></div>`; });
+        main.innerHTML = `<div class="glass-panel"><h2>📝 Notlarım</h2>${list || "Henüz not yok. HNFAK AI 'not ekle: ...' yazabilirsin."}</div>`;
+    }
+    function renderGoals() {
+        let goalList = "";
+        goals.forEach((g,idx) => { goalList += `<div style="background:#ffeef4; margin:8px 0; padding:12px; border-radius:24px; display:flex; align-items:center; gap:8px;"><input type="checkbox" data-gidx="${idx}" ${g.completed ? "checked" : ""}> <span style="${g.completed ? 'text-decoration:line-through; opacity:0.7' : ''}">${g.text}</span><small>${g.date}</small></div>`; });
+        main.innerHTML = `<div class="glass-panel"><h2>🎯 Hedeflerim</h2>${goalList || "Henüz hedef yok. 'hedef ekle: ...' yazabilirsin."}</div>`;
+        document.querySelectorAll("[data-gidx]").forEach(cb => cb.onchange = (e) => { goals[parseInt(e.target.dataset.gidx)].completed = e.target.checked; saveAll(); renderGoals(); playBeep(); });
+    }
+    function renderAdmin() {
+        main.innerHTML = `<div class="glass-panel"><h2>⚙️ Admin & API Key</h2><input type="password" id="apiInput" placeholder="OpenAI API Key" value="${openaiApiKey}" style="width:100%; margin:12px 0; padding:10px;"><button id="saveApiBtn">💾 Kaydet</button><hr><div class="badge">🔊 Ses ${voiceEnabled ? "Açık" : "Kapalı"} (widget'ten değiştir)</div><button id="resetAllBtn" style="background:#f0a; margin-top:12px;">🗑️ Tüm verileri sıfırla</button></div>`;
+        document.getElementById("saveApiBtn").onclick = () => { openaiApiKey = document.getElementById("apiInput").value; localStorage.setItem("ac_openai", openaiApiKey); alert("API Key kaydedildi artık HNFAK AI tam güç! 💗"); };
+        document.getElementById("resetAllBtn").onclick = () => { if(confirm("Tüm kitaplar, notlar, testler silinecek emin misin?")) { localStorage.clear(); location.reload(); } };
+    }
+
+    function route(tab) {
+        currentTab = tab;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+        if(tab === "library") renderLibrary();
+        else if(tab === "uploads") renderUploads();
+        else if(tab === "quiz") renderQuiz();
+        else if(tab === "flashcards") renderFlashcards();
+        else if(tab === "pomodoro") renderPomodoro();
+        else if(tab === "stats") renderStats();
+        else if(tab === "notes") renderNotes();
+        else if(tab === "goals") renderGoals();
+        else if(tab === "admin") renderAdmin();
+    }
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => route(btn.dataset.tab)));
+    window.openPdf = openPdf;
+    document.getElementById("closePdfBtn")?.addEventListener("click", () => document.getElementById("pdfModal").style.display = "none");
+    window.onclick = (e) => { if(e.target === document.getElementById("pdfModal")) document.getElementById("pdfModal").style.display = "none"; };
+    route("library");
+    saveAll();
+</script>
+</body>
+</html>
